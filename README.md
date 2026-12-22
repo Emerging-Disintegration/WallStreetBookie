@@ -137,4 +137,4 @@ Visualize your potential outcomes with a sophisticated charting engine.
 
 ## 📜 License
 
-MIT
+GNU AGPL v3
