@@ -68,6 +68,19 @@ export default function ResultsTable({ results, watchlistTickers = [], onToggleF
     return side === 'call' ? strike + itm : strike - itm;
   };
 
+  // distance stock must move to reach the first call/put strike (rows pre-sorted by % Gain)
+  const getNeededMoves = (price) => {
+    const firstOfSide = (side) =>
+      results.find((r) => (r.side || r.Side || '').toLowerCase() === side);
+    const moveFor = (row, isCall) => {
+      if (!row) return null;
+      const strike = parseFloat(row.strike || row.Strike);
+      if (Number.isNaN(strike)) return null;
+      return isCall ? Math.max(0, strike - price) : Math.max(0, price - strike);
+    };
+    return { call: moveFor(firstOfSide('call'), true), put: moveFor(firstOfSide('put'), false) };
+  };
+
   const handleRowClick = async (row, index) => {
     // Toggle off if clicking the same row
     if (expandedRow === index) {
@@ -134,18 +147,44 @@ export default function ResultsTable({ results, watchlistTickers = [], onToggleF
 
   const COL_COUNT = 11;
 
+  const neededMoves = expectedMove ? getNeededMoves(expectedMove.price) : null;
+  const formatMove = (m) =>
+    `$${m.toFixed(2)} (${((m / expectedMove.price) * 100).toFixed(1)}%)`;
+
   return (
     <>
     <h2 className="results-title">RESULTS</h2>
     <GlowCard className="results-card">
       <div className="results-header">
         {expectedMove && (
-          <span className="expected-move">
+          <span
+            className="expected-move tip"
+            data-tip="Expected price range (±1 standard deviation) by expiration, based on the at-the-money option's implied volatility."
+            tabIndex={0}
+          >
             <span className="expected-move-label">Exp Move:</span>
             <span className="expected-move-line">
-              1SD ±${expectedMove.oneSd} ({((expectedMove.oneSd / expectedMove.price) * 100).toFixed(1)}%)
-              <span className="expected-move-sep">·</span>
-              2SD ±${expectedMove.twoSd} ({((expectedMove.twoSd / expectedMove.price) * 100).toFixed(1)}%)
+              ±${expectedMove.oneSd.toFixed(2)} ({((expectedMove.oneSd / expectedMove.price) * 100).toFixed(1)}%)
+            </span>
+          </span>
+        )}
+        {neededMoves && (neededMoves.call != null || neededMoves.put != null) && (
+          <span
+            className="needed-move tip"
+            data-tip="Minimum move the stock must make for the first contract in the table to hit your target gain, based on the current price and IV. Click a row to see its full profit structure in the PnL chart."
+            tabIndex={0}
+          >
+            <span className="expected-move-label">Needed Move:</span>
+            <span className="expected-move-line">
+              {neededMoves.call != null && neededMoves.put != null ? (
+                <>
+                  Call {formatMove(neededMoves.call)}
+                  <span className="expected-move-sep">·</span>
+                  Put {formatMove(neededMoves.put)}
+                </>
+              ) : (
+                formatMove(neededMoves.call != null ? neededMoves.call : neededMoves.put)
+              )}
             </span>
           </span>
         )}
@@ -168,7 +207,11 @@ export default function ResultsTable({ results, watchlistTickers = [], onToggleF
               <th>Side</th>
               <th>IV</th>
               <th>ITM Price</th>
-              <th className="gain-header">% Gain</th>
+              <th
+                className="gain-header tip tip-flip"
+                data-tip="Theoretical gain if the stock hit the contract's strike right now, based on current price, IV, and time to expiry. Open a row's PnL chart for the full profit structure."
+                tabIndex={0}
+              >% Gain</th>
             </tr>
           </thead>
           <tbody>

@@ -680,7 +680,7 @@ body::after {
   margin-left: auto;  /* right-align regardless of sibling count */
 }
 
-.expected-move {
+.expected-move, .needed-move {
   font-size: 0.75rem;
   color: var(--yellow);
   font-weight: 600;
@@ -689,6 +689,7 @@ body::after {
   align-items: baseline;
   gap: 6px;
 }
+.needed-move { margin-left: 18px; }
 .expected-move-label {
   font-size: 0.65rem;
   color: var(--text-muted);
@@ -701,9 +702,60 @@ body::after {
   margin: 0 4px;
 }
 
+/* Tooltip: CSS-only, revealed on hover/focus */
+.tip {
+  position: relative;
+  cursor: help;
+}
+.tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 30;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-transform: none;
+  padding: 8px 10px;
+  border-radius: 8px;
+  max-width: 240px;
+  white-space: normal;
+  pointer-events: none;
+  box-shadow: var(--glass-highlight), 0 6px 16px var(--border-glow);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s ease;
+}
+.tip:hover::after,
+.tip:focus-visible::after {
+  opacity: 1;
+  visibility: visible;
+}
+.tip:focus-visible {
+  outline: 1px solid var(--purple);
+  outline-offset: 2px;
+}
+.tip .expected-move-label {
+  border-bottom: 1px dotted var(--text-muted);
+}
+/* right-anchor tooltips on far-right columns to avoid scroll-container clipping */
+.tip-flip::after {
+  left: auto;
+  right: 0;
+}
+th.tip {
+  text-decoration: underline dotted var(--text-muted);
+  text-underline-offset: 3px;
+}
+
 @media (max-width: 480px) {
-  .expected-move { font-size: 0.65rem; flex-direction: column; gap: 2px; }
+  .expected-move, .needed-move { font-size: 0.65rem; flex-direction: column; gap: 2px; }
   .expected-move-label { font-size: 0.6rem; }
+  .needed-move { margin-left: 0; }
 }
 
 table {

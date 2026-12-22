@@ -154,7 +154,7 @@ def result_chain(stock, percent_gain, exp, opt_side = 'Any' ):
         atm_idx = (df['Strike'] - price).abs().idxmin()
         atm_iv = float(df.loc[atm_idx, 'iv'])
         em1 = round(price * atm_iv * math.sqrt(T), 2)
-        expected_move = {"oneSd": em1, "twoSd": round(em1 * 2, 2), "price": round(price, 2)}
+        expected_move = {"oneSd": em1, "price": round(price, 2)}
     except (ValueError, KeyError, TypeError):
         expected_move = None
 
