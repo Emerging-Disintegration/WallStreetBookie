@@ -137,6 +137,4 @@ Visualize your potential outcomes with a sophisticated charting engine.
 
 ## 📜 License
 
-GNU AFFERO GENERAL PUBLIC LICENSE
-
-- Version 3, 19 November 2007
+GNU AGPL v3
